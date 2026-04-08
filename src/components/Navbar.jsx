@@ -9,14 +9,13 @@ import { cn } from '../utils/cn';
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [lang, setLang] = useState('EN');
   const { user, logout, role } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 50);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -31,55 +30,87 @@ const Navbar = () => {
     { name: 'Contact', path: '/contact' },
   ];
 
+  const isHome = location.pathname === '/';
+
   return (
     <nav 
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-6 py-4",
-        scrolled ? "glass border-b" : "bg-transparent"
+        "fixed top-0 left-0 right-0 z-[100] transition-all duration-500",
+        (scrolled || !isHome) 
+          ? "py-4 bg-[var(--bg-color)]/80 backdrop-blur-2xl border-b border-[var(--glass-border)] shadow-2xl" 
+          : "py-8 bg-transparent"
       )}
     >
-      <div className="container mx-auto flex items-center justify-between">
-        <Link to="/" className="text-2xl font-bold text-gradient">
-          KWATUNZA
+      <div className="container flex items-center justify-between">
+        <Link to="/" className="text-3xl font-bold tracking-tighter group flex items-center gap-3">
+          <div className="w-10 h-10 bg-[var(--primary)] rounded-xl rotate-12 group-hover:rotate-0 transition-transform duration-500 flex items-center justify-center text-white italic font-serif">K</div>
+          <span className={cn(
+            "font-display hidden sm:inline-block transition-colors duration-500",
+            (scrolled || !isHome) ? "text-[var(--text-color)]" : "text-white"
+          )}>KWATUNZA</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center space-x-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.path}
-              to={link.path}
-              className={cn(
-                "font-medium transition-colors hover:text-[var(--primary)]",
-                location.pathname === link.path ? "text-[var(--primary)]" : "text-[var(--text-color)]"
-              )}
-            >
-              {link.name}
-            </Link>
-          ))}
+        <div className="hidden md:flex items-center gap-10">
+          <div className="flex items-center gap-8">
+            {navLinks.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                className={cn(
+                  "relative text-sm font-bold uppercase tracking-[0.2em] transition-all duration-300",
+                  location.pathname === link.path 
+                    ? "text-[var(--primary)]" 
+                    : (scrolled || !isHome) 
+                      ? "text-[var(--text-color)]/70 hover:text-[var(--primary)]" 
+                      : "text-white/70 hover:text-white"
+                )}
+              >
+                {link.name}
+                {location.pathname === link.path && (
+                  <motion.div 
+                    layoutId="nav-underline"
+                    className="absolute -bottom-2 left-0 right-0 h-[2px] bg-[var(--primary)] shadow-[0_0_10px_var(--primary)]"
+                  />
+                )}
+              </Link>
+            ))}
+          </div>
           
-          <div className="flex items-center space-x-4 border-l pl-8 border-[var(--glass-border)]">
+          <div className="flex items-center gap-6 border-l border-white/10 pl-10">
             <button 
-              onClick={() => setLang(prev => prev === 'EN' ? 'SW' : 'EN')}
-              className="px-3 py-1 glass rounded-lg text-xs font-bold hover:bg-white/10 transition-all uppercase"
+              onClick={toggleTheme} 
+              className={cn(
+                "p-3 glass rounded-2xl hover:bg-[var(--primary)]/10 transition-colors",
+                (scrolled || !isHome) ? "text-[var(--text-color)]" : "text-white"
+              )}
+              aria-label="Toggle Theme"
             >
-              {lang}
-            </button>
-            <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors">
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             
             {user ? (
-              <div className="flex items-center space-x-4">
-                <Link to={role === 'admin' ? '/admin' : '/dashboard'} className="p-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors">
-                  <User size={20} />
+              <div className="flex items-center gap-4">
+                <Link 
+                  to={role === 'admin' ? '/admin' : '/dashboard'} 
+                  className="w-12 h-12 glass rounded-2xl flex items-center justify-center hover:border-[var(--primary)]/50 transition-colors overflow-hidden"
+                >
+                  <img 
+                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.$id}`} 
+                    alt="User" 
+                    className="w-full h-full object-cover"
+                  />
                 </Link>
-                <button onClick={logout} className="p-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors text-red-500">
-                  <LogOut size={20} />
+                <button 
+                  onClick={logout} 
+                  className="p-3 glass rounded-2xl text-red-400 hover:bg-red-500/10 transition-colors"
+                  aria-label="Logout"
+                >
+                  <LogOut size={18} />
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="px-6 py-2 rounded-full bg-[var(--primary)] text-white font-semibold hover:bg-[var(--primary-hover)] transition-colors">
+              <Link to="/login" className="btn-primary py-3 px-8 text-sm uppercase tracking-widest">
                 Login
               </Link>
             )}
@@ -87,12 +118,24 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Toggle */}
-        <div className="md:hidden flex items-center space-x-4">
-            <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors">
+        <div className="md:hidden flex items-center gap-4">
+            <button 
+              onClick={toggleTheme} 
+              className={cn(
+                "p-3 glass rounded-xl transition-colors",
+                (scrolled || !isHome) ? "text-[var(--text-color)]" : "text-white"
+              )}
+            >
               {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-            <button onClick={() => setIsOpen(!isOpen)} className="p-2">
-              {isOpen ? <X /> : <Menu />}
+            <button 
+              onClick={() => setIsOpen(!isOpen)} 
+              className={cn(
+                "p-3 glass rounded-xl transition-colors",
+                (scrolled || !isHome) ? "text-[var(--text-color)]" : "text-white"
+              )}
+            >
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
         </div>
       </div>
@@ -101,50 +144,53 @@ const Navbar = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="md:hidden absolute top-full left-0 right-0 glass border-b p-6 flex flex-col space-y-4"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden glass border-b border-white/5 overflow-hidden"
           >
-            {navLinks.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={cn(
-                  "text-lg font-medium py-2",
-                  location.pathname === link.path ? "text-[var(--primary)]" : ""
-                )}
-                onClick={() => setIsOpen(false)}
-              >
-                {link.name}
-              </Link>
-            ))}
-            <div className="pt-4 border-t border-[var(--glass-border)] flex flex-col space-y-4">
-              {user ? (
-                <>
-                  <Link 
-                    to={role === 'admin' ? '/admin' : '/dashboard'} 
-                    className="flex items-center space-x-2"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <User size={20} /> <span>Profile</span>
-                  </Link>
-                  <button 
-                    onClick={() => { logout(); setIsOpen(false); }} 
-                    className="flex items-center space-x-2 text-red-500"
-                  >
-                    <LogOut size={20} /> <span>Logout</span>
-                  </button>
-                </>
-              ) : (
-                <Link 
-                  to="/login" 
-                  className="w-full text-center py-3 rounded-xl bg-[var(--primary)] text-white font-semibold"
+            <div className="container py-10 flex flex-col gap-6">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={cn(
+                    "text-2xl font-display transition-all",
+                    location.pathname === link.path ? "text-[var(--primary)] pl-4" : "text-white/70"
+                  )}
                   onClick={() => setIsOpen(false)}
                 >
-                  Login
+                  {link.name}
                 </Link>
-              )}
+              ))}
+              <div className="pt-8 border-t border-white/10 flex flex-col gap-4">
+                {user ? (
+                  <div className="flex items-center justify-between">
+                    <Link 
+                      to={role === 'admin' ? '/admin' : '/dashboard'} 
+                      className="flex items-center gap-4"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <User size={24} className="text-[var(--primary)]" /> 
+                      <span className="text-xl font-medium">Dashboard</span>
+                    </Link>
+                    <button 
+                      onClick={() => { logout(); setIsOpen(false); }} 
+                      className="text-red-400 font-bold"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                ) : (
+                  <Link 
+                    to="/login" 
+                    className="w-full text-center py-5 rounded-2xl bg-[var(--primary)] text-white font-bold text-xl"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Login
+                  </Link>
+                )}
+              </div>
             </div>
           </motion.div>
         )}

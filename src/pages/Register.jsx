@@ -28,7 +28,7 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-20 flex items-center justify-center px-6">
+    <div className="min-h-screen pb-20 flex items-center justify-center px-6">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -42,11 +42,10 @@ const Register = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="block text-sm font-bold mb-2">Full Name</label>
-            <div className="relative">
-               <User className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <div className="input-icon-wrapper items-center">
+               <span className="icon"><User size={18} /></span>
                <input 
                  {...register('fullName', { required: 'Name is required' })}
-                 className="w-full p-4 pl-12 glass rounded-xl focus:ring-2 ring-[var(--primary)] outline-none"
                  placeholder="John Doe"
                />
             </div>
@@ -54,11 +53,10 @@ const Register = () => {
 
           <div>
             <label className="block text-sm font-bold mb-2">Phone Number</label>
-            <div className="relative">
-               <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <div className="input-icon-wrapper items-center">
+               <span className="icon"><Phone size={18} /></span>
                <input 
                  {...register('phoneNumber', { required: 'Phone is required' })}
-                 className="w-full p-4 pl-12 glass rounded-xl focus:ring-2 ring-[var(--primary)] outline-none"
                  placeholder="+255..."
                />
             </div>
@@ -66,12 +64,11 @@ const Register = () => {
 
           <div>
             <label className="block text-sm font-bold mb-2">Email Address</label>
-            <div className="relative">
-               <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <div className="input-icon-wrapper items-center">
+               <span className="icon"><Mail size={18} /></span>
                <input 
                  {...register('email', { required: 'Email is required' })}
                  type="email" 
-                 className="w-full p-4 pl-12 glass rounded-xl focus:ring-2 ring-[var(--primary)] outline-none"
                  placeholder="name@email.com"
                />
             </div>
@@ -79,12 +76,11 @@ const Register = () => {
 
           <div>
             <label className="block text-sm font-bold mb-2">Password</label>
-            <div className="relative">
-               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <div className="input-icon-wrapper items-center">
+               <span className="icon"><Lock size={18} /></span>
                <input 
                  {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Min 6 characters' } })}
                  type="password" 
-                 className="w-full p-4 pl-12 glass rounded-xl focus:ring-2 ring-[var(--primary)] outline-none"
                  placeholder="••••••••"
                />
             </div>
